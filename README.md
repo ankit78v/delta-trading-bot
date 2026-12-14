@@ -11,6 +11,7 @@
 [![gRPC](https://img.shields.io/badge/Transport-gRPC%20%2B%20Protobuf-00E5FF)](proto/trading_engine.proto)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
 [![Exchange](https://img.shields.io/badge/Exchange-Delta%20Exchange%20India%20v2-10B981)](https://api.india.delta.exchange)
+[![Setup Tutorial](https://img.shields.io/badge/YouTube-Setup%20Tutorial-red?logo=youtube)](https://youtu.be/jkChTKqliwQ?si=z7ru80HJrEW9VLER)
 
 </div>
 
@@ -109,6 +110,10 @@ Set `ALGO_MODE` in `.env` (leave optional parameter overrides blank to let the s
 ---
 
 ## Quick Start
+
+> [!TIP]
+> **Setup Tutorial Video:** Watch the step-by-step installation and configuration walkthrough on YouTube:
+> [Watch Setup Tutorial Video](https://youtu.be/jkChTKqliwQ?si=z7ru80HJrEW9VLER)
 
 ### 1. Clone the Repository
 ```bash
