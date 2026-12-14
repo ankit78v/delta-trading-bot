@@ -1,0 +1,230 @@
+syntax = "proto3";
+
+package delta.trading.v1;
+
+service StrategyService {
+  rpc HealthCheck (HealthRequest) returns (HealthResponse);
+  rpc AnalyzeMarket (AnalyzeMarketRequest) returns (SignalResponse);
+  rpc RunBacktest (BacktestRequest) returns (BacktestResponse);
+}
+
+enum SignalAction {
+  SIGNAL_ACTION_UNSPECIFIED = 0;
+  SIGNAL_ACTION_HOLD = 1;
+  SIGNAL_ACTION_BUY = 2;
+  SIGNAL_ACTION_SELL = 3;
+}
+
+enum AlgoMode {
+  ALGO_MODE_UNSPECIFIED = 0;
+  ALGO_MODE_LOW = 1;
+  ALGO_MODE_MEDIUM = 2;
+  ALGO_MODE_HIGH = 3;
+  ALGO_MODE_MAX_HIGH = 4;
+  ALGO_MODE_ULTRA_HIGH = 5;
+  ALGO_MODE_AUTO_SELECT = 6;
+}
+
+enum MarketRegime {
+  MARKET_REGIME_UNSPECIFIED = 0;
+  MARKET_REGIME_TRENDING_UP = 1;
+  MARKET_REGIME_TRENDING_DOWN = 2;
+  MARKET_REGIME_RANGING = 3;
+  MARKET_REGIME_VOLATILITY_BREAKOUT = 4;
+  MARKET_REGIME_HIGH_VOLATILITY = 5;
+  MARKET_REGIME_LOW_LIQUIDITY = 6;
+  MARKET_REGIME_UNCERTAIN = 7;
+}
+
+message Candle {
+  int64 timestamp = 1; // Unix epoch seconds (candle open time)
+  double open = 2;
+  double high = 3;
+  double low = 4;
+  double close = 5;
+  double volume = 6;
+  bool is_closed = 7;
+}
+
+message TimeframeSeries {
+  string timeframe = 1;
+  repeated Candle candles = 2;
+}
+
+message PositionContext {
+  bool has_open_position = 1;
+  string side = 2; // "long", "short", or ""
+  double size = 3;
+  double entry_price = 4;
+  double unrealized_pnl = 5;
+}
+
+message StrategyConfig {
+  string strategy_name = 1;
+  string timeframe = 2;
+  bool use_closed_candles_only = 3;
+  int32 min_confirmations = 4;
+  double rsi_buy_min = 5;
+  double rsi_buy_max = 6;
+  double rsi_sell_min = 7;
+  double rsi_sell_max = 8;
+  double min_volume_ratio = 9;
+  double atr_sl_multiplier = 10;
+  double atr_tp_multiplier = 11;
+  double min_risk_reward = 12;
+  AlgoMode algo_mode = 13;
+  double min_adx = 14;
+  int32 cooldown_candles = 15;
+  bool require_primary_trend = 16;
+  double fee_rate = 17;
+  double slippage_bps = 18;
+  double funding_rate_bps = 19;
+  bool enable_ai_assist = 20;
+}
+
+message HealthRequest {
+  string requester = 1;
+}
+
+message HealthResponse {
+  bool healthy = 1;
+  string service_name = 2;
+  string version = 3;
+  repeated string available_strategies = 4;
+  int64 server_timestamp = 5;
+}
+
+message AnalyzeMarketRequest {
+  string symbol = 1;
+  int64 product_id = 2;
+  string timeframe = 3;
+  repeated Candle candles = 4;
+  PositionContext position = 5;
+  StrategyConfig config = 6;
+  double tick_size = 7;
+  repeated TimeframeSeries mtf_series = 8;
+}
+
+message IndicatorSnapshot {
+  double ema_9 = 1;
+  double ema_21 = 2;
+  double ema_50 = 3;
+  double rsi_14 = 4;
+  double macd_line = 5;
+  double macd_signal = 6;
+  double macd_histogram = 7;
+  double atr_14 = 8;
+  double supertrend = 9;
+  int32 supertrend_direction = 10; // 1 = bullish, -1 = bearish
+  double vwap = 11;
+  double volume_sma_20 = 12;
+  double volume_ratio = 13;
+  double adx_14 = 14;
+  double bb_upper = 15;
+  double bb_lower = 16;
+  double bb_pct_b = 17;
+  double ema_200 = 18;
+  double donchian_upper = 19;
+  double donchian_lower = 20;
+}
+
+message SignalResponse {
+  string signal_id = 1;
+  string symbol = 2;
+  string timeframe = 3;
+  int64 candle_timestamp = 4;
+  SignalAction action = 5;
+  double confidence = 6;
+  double entry_price = 7;
+  double stop_loss_price = 8;
+  double take_profit_price = 9;
+  double risk_reward_ratio = 10;
+  int32 confirmations_met = 11;
+  int32 confirmations_total = 12;
+  string reason = 13;
+  IndicatorSnapshot indicators = 14;
+  bool duplicate_suppressed = 15;
+  AlgoMode algo_mode = 16;
+  MarketRegime regime = 17;
+  string selected_strategy = 18;
+  double position_size_multiplier = 19;
+  double ai_confidence = 20;
+  string ai_baseline_note = 21;
+  double net_risk_reward_ratio = 22;
+}
+
+message BacktestRequest {
+  string symbol = 1;
+  string timeframe = 2;
+  repeated Candle candles = 3;
+  StrategyConfig config = 4;
+  double initial_capital = 5;
+  double risk_per_trade_pct = 6;
+  double fee_rate = 7;
+  double slippage_bps = 8;
+  double train_ratio = 9; // e.g. 0.7 for 70% train / 30% out-of-sample test
+  bool enable_trailing_stop = 10;
+  bool enable_break_even = 11;
+  double contract_value = 12;
+  double max_capital_utilization_pct = 13;
+  repeated TimeframeSeries mtf_series = 14;
+  double funding_rate_bps = 15;
+}
+
+message BacktestMetrics {
+  int32 total_trades = 1;
+  int32 winning_trades = 2;
+  int32 losing_trades = 3;
+  double win_rate_pct = 4;
+  double net_pnl = 5;
+  double gross_profit = 6;
+  double gross_loss = 7;
+  double max_drawdown_abs = 8;
+  double max_drawdown_pct = 9;
+  double profit_factor = 10;
+  double average_profit = 11;
+  double average_loss = 12;
+  double sharpe_ratio = 13;
+  double total_fees = 14;
+  double total_slippage = 15;
+  int32 long_trades = 16;
+  int32 long_wins = 17;
+  double long_net_pnl = 18;
+  int32 short_trades = 19;
+  int32 short_wins = 20;
+  double short_net_pnl = 21;
+  double final_equity = 22;
+  double sortino_ratio = 23;
+  double avg_r_multiple = 24;
+  double risk_of_ruin_pct = 25;
+}
+
+message BacktestTrade {
+  string side = 1;
+  int64 entry_time = 2;
+  int64 exit_time = 3;
+  double entry_price = 4;
+  double exit_price = 5;
+  double quantity = 6;
+  double gross_pnl = 7;
+  double fees = 8;
+  double slippage = 9;
+  double net_pnl = 10;
+  string exit_reason = 11;
+  string split = 12; // "train" or "test"
+  string regime = 13;
+  double r_multiple = 14;
+}
+
+message BacktestResponse {
+  string symbol = 1;
+  string timeframe = 2;
+  string strategy_name = 3;
+  BacktestMetrics full_metrics = 4;
+  BacktestMetrics train_metrics = 5;
+  BacktestMetrics test_metrics = 6;
+  repeated BacktestTrade trades = 7;
+  string summary_report = 8;
+  AlgoMode algo_mode = 9;
+  string validation_report = 10;
+}

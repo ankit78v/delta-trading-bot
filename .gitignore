@@ -1,0 +1,38 @@
+# Environment & secrets (NEVER commit real .env credentials)
+.env
+.env.*
+!.env.example
+
+# Build artifacts & compiled binaries
+/target/
+target/
+**/*.rs.bk
+*.pdb
+*.exe
+
+# Python virtual environments, caches & generated proto bindings
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+python-engine/*.egg-info/
+dist/
+build/
+python-engine/communication/*_pb2.py
+python-engine/communication/*_pb2_grpc.py
+
+# Runtime data, database, kill switch, pids & logs
+/data/
+data/
+/logs/
+logs/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
